@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>Castle Online - Multiplayer Card Game</title>
+    <meta name="description" content="Play Castle Online with friends! Create or join a room and compete in this exciting multiplayer card game.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Landing Screen / Menu -->
+    <div id="menu-screen" class="screen active">
+        <div class="menu-container">
+            <div class="logo-section">
+                <div class="card-suits">
+                    <span class="suit hearts">&#9829;</span>
+                    <span class="suit diamonds">&#9830;</span>
+                    <span class="suit clubs">&#9827;</span>
+                    <span class="suit spades">&#9824;</span>
+                </div>
+                <h1 class="game-title">Castle Online</h1>
+                <p class="tagline">Multiplayer Card Game</p>
+            </div>
+            
+            <div class="menu-card">
+                <div id="main-menu">
+                    <input 
+                        type="text" 
+                        id="player-name-input" 
+                        class="input-field" 
+                        placeholder="Enter your name" 
+                        maxlength="20"
+                        data-testid="input-player-name"
+                    >
+                    <button id="create-room-btn" class="btn btn-primary" data-testid="button-create-room">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Create Room
+                    </button>
+                    <button id="join-room-btn" class="btn btn-secondary" data-testid="button-join-room">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
+                        </svg>
+                        Join Room
+                    </button>
+                </div>
+                
+                <div id="join-menu" class="hidden">
+                    <h2 class="menu-subtitle">Join a Room</h2>
+                    <input 
+                        type="text" 
+                        id="room-id-input" 
+                        class="input-field room-id-field" 
+                        placeholder="XXXXX" 
+                        maxlength="5"
+                        data-testid="input-room-id"
+                    >
+                    <button id="confirm-join-btn" class="btn btn-primary" data-testid="button-confirm-join">
+                        Join Game
+                    </button>
+                    <button id="back-btn" class="btn btn-ghost" data-testid="button-back-menu">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                        Back
+                    </button>
+                </div>
+            </div>
+            
+            <div class="connection-indicator" id="connection-status" data-testid="status-connection">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Disconnected</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waiting Room Screen -->
+    <div id="waiting-screen" class="screen">
+        <div class="waiting-container">
+            <div class="room-header">
+                <div class="room-id-display">
+                    <span class="room-label">Room ID</span>
+                    <div class="room-id-badge" id="display-room-id" data-testid="text-room-id">
+                        <span class="room-id-text">-----</span>
+                        <button class="copy-btn" id="copy-room-id-btn" title="Copy Room ID" data-testid="button-copy-room-id">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="player-count-badge" id="player-count" data-testid="text-player-count">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>0 Players</span>
+                </div>
+            </div>
+            
+            <div class="players-list" id="players-list" data-testid="list-players">
+                <div class="empty-state">
+                    <span class="waiting-dots">Waiting for players</span>
+                </div>
+            </div>
+            
+            <div class="waiting-actions">
+                <button id="start-game-btn" class="btn btn-primary btn-large hidden" data-testid="button-start-game">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    Start Game
+                </button>
+                <button id="leave-room-btn" class="btn btn-secondary" data-testid="button-leave-room">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                    </svg>
+                    Leave Room
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Table Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-container">
+            <!-- Top Bar -->
+            <header class="game-header">
+                <div class="header-left">
+                    <div class="room-chip" id="game-room-id" data-testid="text-game-room-id">
+                        <span class="chip-label">Room:</span>
+                        <span class="chip-value">-----</span>
+                    </div>
+                </div>
+                <div class="header-center">
+                    <div class="turn-indicator" id="turn-indicator" data-testid="text-turn-indicator">
+                        Waiting to start...
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="connection-chip" id="game-connection" data-testid="status-game-connection">
+                        <span class="status-dot connected"></span>
+                        <span>Connected</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Game Table Area -->
+            <main class="game-table">
+                <!-- Opponents Area (Top/Sides) -->
+                <div class="opponents-area" id="opponents-area" data-testid="area-opponents">
+                    <!-- Opponent boxes will be dynamically added here -->
+                </div>
+
+                <!-- Center Table -->
+                <div class="table-center">
+                    <div class="table-felt">
+                        <div class="deck-area" id="deck-area" data-testid="area-deck">
+                            <div class="deck-stack">
+                                <div class="deck-card"></div>
+                                <div class="deck-card"></div>
+                                <div class="deck-card"></div>
+                            </div>
+                            <span class="deck-count" id="deck-count" data-testid="text-deck-count">52</span>
+                        </div>
+                        <div class="play-area" id="play-area" data-testid="area-play">
+                            <!-- Cards played will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Player Hand Area (Bottom) -->
+            <footer class="player-hand-area">
+                <div class="hand-container">
+                    <div class="player-info">
+                        <span class="player-name" id="my-name" data-testid="text-my-name">You</span>
+                        <span class="card-count-badge" id="my-card-count" data-testid="text-my-card-count">0 cards</span>
+                    </div>
+                    <div class="hand-cards" id="my-hand" data-testid="area-my-hand">
+                        <div class="empty-hand">No cards dealt yet</div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" data-testid="container-toasts"></div>
+
+    <!-- 
+    ============================================
+    DEPLOYMENT INSTRUCTIONS FOR NETLIFY
+    ============================================
+    
+    1. Push the 'frontend/' folder contents to a GitHub repository
+       OR drag and drop the 'frontend/' folder directly to Netlify
+    
+    2. Build settings (if using GitHub):
+       - Build command: (leave empty - static site)
+       - Publish directory: / (or frontend/ if deploying the whole repo)
+    
+    3. Before deploying, update the WEBSOCKET_URL in script.js:
+       - Find the line: const WEBSOCKET_URL = 'ws://localhost:5000/ws';
+       - Change it to your Replit backend URL:
+         const WEBSOCKET_URL = 'wss://YOUR-REPLIT-PROJECT.replit.dev/ws';
+       - Note: Use 'wss://' (secure) for production, 'ws://' for local development
+    
+    4. Your Netlify URL will be something like:
+       https://your-site-name.netlify.app
+    
+    ============================================
+    -->
+    
+    <script src="script.js"></script>
+</body>
+</html>
